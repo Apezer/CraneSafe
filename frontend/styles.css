@@ -1,0 +1,827 @@
+:root {
+    --bg-dark: #f8fafc;
+    --card-bg: rgba(241, 245, 249, 0.8);
+    --accent-blue: #0284c7;
+    --accent-orange: #ea580c;
+    --danger: #dc2626;
+    --text-main: #1e293b;
+}
+
+/* 深色主题 */
+[data-theme="dark"] {
+    --bg-dark: #0f172a;
+    --card-bg: rgba(30, 41, 59, 0.7);
+    --accent-blue: #38bdf8;
+    --accent-orange: #fb923c;
+    --danger: #ef4444;
+    --text-main: #f1f5f9;
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden; /* 防止主页面滚动，内部区域独立滚动 */
+    height: 100vh;
+    transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+[data-theme="light"] body {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+}
+
+.glass-panel {
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    transition: all 0.4s ease;
+}
+
+[data-theme="dark"] .glass-panel {
+    background: rgba(30, 41, 59, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="light"] .glass-panel {
+    background: rgba(241, 245, 249, 0.95);
+    border: 1.5px solid rgba(0, 0, 0, 0.15);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.monitor-glow {
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
+}
+
+/* 自定义滚动条 */
+::-webkit-scrollbar {
+    width: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    transition: background 0.4s ease;
+}
+
+[data-theme="light"] ::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.2);
+}
+
+/* 状态呼吸灯 */
+.status-pulse {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 8px #22c55e;
+    animation: pulse 2s infinite;
+    transition: all 0.4s ease;
+}
+
+[data-theme="light"] .status-pulse {
+    background: #16a34a;
+    box-shadow: 0 0 8px #16a34a;
+}
+
+[data-theme="dark"] .status-pulse {
+    background: #22c55e;
+    box-shadow: 0 0 8px #22c55e;
+}
+
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.4; }
+    100% { opacity: 1; }
+}
+
+/* 模拟视频流占位符动画 */
+.video-placeholder {
+    background: linear-gradient(45deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+    background-size: 200% 200%;
+    animation: shimmer 5s infinite linear;
+    transition: background 0.4s ease;
+}
+
+[data-theme="light"] .video-placeholder {
+    background: linear-gradient(45deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+}
+
+[data-theme="dark"] .video-placeholder {
+    background: linear-gradient(45deg, #1e293b 25%, #334155 50%, #1e293b 75%);
+}
+
+@keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* Premium Apple-Style Theme Toggle */
+.theme-switch {
+    position: relative;
+    width: 72px;
+    height: 36px;
+    perspective: 1000px;
+    display: flex;
+    align-items: center;
+    margin-left: 6px;
+}
+
+.theme-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    position: absolute;
+}
+
+.switch-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, #74ebd5 0%, #74b9ff 50%, #a8e6cf 100%);
+    background-size: 200% 200%;
+    animation: gradientShift 3s ease infinite;
+    border-radius: 36px;
+    transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 0.3),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.1),
+        0 4px 12px rgba(116, 185, 255, 0.4);
+    overflow: hidden;
+}
+
+@keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+/* 背景装饰 - 云朵/星星 */
+.switch-slider::after {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    width: 8px;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 50%;
+    box-shadow:
+        12px 2px 0 -1px rgba(255, 255, 255, 0.6),
+        6px 6px 0 -2px rgba(255, 255, 255, 0.5);
+    transition: all 0.5s ease;
+    opacity: 1;
+}
+
+/* 滑块 (太阳/月亮) */
+.switch-slider::before {
+    content: '';
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    left: 4px;
+    top: 4px;
+    background: linear-gradient(135deg, #fff9c4 0%, #ffeb3b 30%, #ffc107 100%);
+    border-radius: 50%;
+    transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow:
+        0 0 20px rgba(255, 193, 7, 0.6),
+        0 0 40px rgba(255, 193, 7, 0.3),
+        inset -3px -3px 6px rgba(255, 152, 0, 0.3),
+        inset 3px 3px 6px rgba(255, 255, 255, 0.8);
+    z-index: 2;
+}
+
+/* 太阳光芒 */
+.sun-rays {
+    position: absolute;
+    left: 4px;
+    top: 4px;
+    width: 28px;
+    height: 28px;
+    z-index: 1;
+    transition: all 0.5s ease;
+}
+
+.sun-rays::before,
+.sun-rays::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 36px;
+    height: 36px;
+    margin: -18px 0 0 -18px;
+    background: transparent;
+    border-radius: 50%;
+    box-shadow:
+        0 -12px 0 -10px rgba(255, 193, 7, 0.6),
+        0 12px 0 -10px rgba(255, 193, 7, 0.6),
+        -12px 0 0 -10px rgba(255, 193, 7, 0.6),
+        12px 0 0 -10px rgba(255, 193, 7, 0.6);
+    transition: all 0.5s ease;
+    animation: sunPulse 2s ease-in-out infinite;
+}
+
+.sun-rays::after {
+    transform: rotate(45deg);
+    animation-delay: 0.5s;
+}
+
+@keyframes sunPulse {
+    0%, 100% { opacity: 0.6; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.1); }
+}
+
+/* 月亮陨石坑 */
+.moon-craters {
+    position: absolute;
+    left: 4px;
+    top: 4px;
+    width: 28px;
+    height: 28px;
+    z-index: 3;
+    opacity: 0;
+    transform: translateX(0) scale(0.8);
+    transition: all 0.5s ease;
+    pointer-events: none;
+}
+
+.moon-craters::before {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: 8px;
+    width: 6px;
+    height: 6px;
+    background: rgba(100, 100, 120, 0.3);
+    border-radius: 50%;
+    box-shadow:
+        8px 10px 0 -1px rgba(100, 100, 120, 0.25),
+        3px 14px 0 -2px rgba(100, 100, 120, 0.2);
+}
+
+/* 星星动画 */
+.stars {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    opacity: 0;
+    transition: opacity 0.5s ease 0.2s;
+}
+
+.stars span {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle 1.5s ease-in-out infinite;
+}
+
+.stars span:nth-child(1) { top: 8px; left: 12px; animation-delay: 0s; }
+.stars span:nth-child(2) { top: 20px; left: 8px; animation-delay: 0.3s; width: 2px; height: 2px; }
+.stars span:nth-child(3) { top: 12px; left: 22px; animation-delay: 0.6s; width: 2px; height: 2px; }
+
+@keyframes twinkle {
+    0%, 100% { opacity: 0.3; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.3); }
+}
+
+/* ===== 深色主题状态 ===== */
+[data-theme="dark"] .switch-slider {
+    background: linear-gradient(135deg, #0c1445 0%, #1a237e 50%, #311b92 100%);
+    background-size: 200% 200%;
+    box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 0.1),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.3),
+        0 4px 12px rgba(49, 27, 146, 0.5);
+}
+
+[data-theme="dark"] .switch-slider::after {
+    opacity: 0;
+    transform: translateX(20px);
+}
+
+[data-theme="dark"] .switch-slider::before {
+    transform: translateX(36px);
+    background: linear-gradient(135deg, #e8eaf6 0%, #c5cae9 50%, #9fa8da 100%);
+    box-shadow:
+        0 0 15px rgba(197, 202, 233, 0.5),
+        0 0 30px rgba(159, 168, 218, 0.3),
+        inset -4px -2px 6px rgba(63, 81, 181, 0.2),
+        inset 2px 2px 6px rgba(255, 255, 255, 0.6);
+}
+
+[data-theme="dark"] .sun-rays {
+    transform: translateX(36px);
+    opacity: 0;
+}
+
+[data-theme="dark"] .sun-rays::before,
+[data-theme="dark"] .sun-rays::after {
+    box-shadow: none;
+}
+
+[data-theme="dark"] .moon-craters {
+    opacity: 1;
+    transform: translateX(36px) scale(1);
+}
+
+[data-theme="dark"] .stars {
+    opacity: 1;
+}
+
+/* ===== 悬浮效果 ===== */
+.theme-switch:hover .switch-slider {
+    box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 0.3),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.1),
+        0 6px 20px rgba(116, 185, 255, 0.5);
+    transform: scale(1.02);
+}
+
+[data-theme="dark"] .theme-switch:hover .switch-slider {
+    box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 0.1),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.3),
+        0 6px 20px rgba(49, 27, 146, 0.6);
+}
+
+.theme-switch:hover .switch-slider::before {
+    transform: scale(1.08);
+}
+
+[data-theme="dark"] .theme-switch:hover .switch-slider::before {
+    transform: translateX(36px) scale(1.08);
+}
+
+/* ==================== 消息加载动画 ==================== */
+@keyframes loading-pulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+}
+
+.loading-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #60a5fa;
+    animation: loading-pulse 1.4s infinite;
+}
+
+.loading-dot:nth-child(1) {
+    animation-delay: 0s;
+}
+
+.loading-dot:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.loading-dot:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+/* 知识问答区域悬浮效果 */
+.qa-panel {
+    transition: all 0.3s ease;
+}
+
+/* 输入框主题适配 */
+#user-input {
+    transition: all 0.3s ease;
+}
+
+#user-input:hover {
+    border-color: rgba(56, 189, 248, 0.5) !important;
+    background-color: rgba(15, 23, 42, 0.8) !important;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.2) !important;
+}
+
+#user-input:focus {
+    border-color: var(--accent-blue) !important;
+    box-shadow: 0 0 15px rgba(56, 189, 248, 0.4) !important;
+}
+
+[data-theme="light"] #user-input:hover {
+    border-color: #0284c7 !important;
+    background-color: #f8fbff !important;
+    box-shadow: 0 0 10px rgba(2, 132, 199, 0.15) !important;
+}
+
+[data-theme="light"] #user-input:focus {
+    border-color: #0284c7 !important;
+    box-shadow: 0 0 15px rgba(2, 132, 199, 0.3) !important;
+}
+
+/* 输入框浅色主题 */
+[data-theme="light"] #user-input {
+    background-color: #ffffff !important;
+    border-color: rgba(0, 0, 0, 0.1) !important;
+    color: #1e293b !important;
+}
+
+[data-theme="light"] #user-input::placeholder {
+    color: #64748b !important;
+}
+
+/* 聊天气泡主题适配 */
+[data-theme="light"] #chat-messages .bg-white\/5 {
+    background-color: #cbd5e1 !important;
+    color: #1e293b !important;
+}
+
+/* 快速问答按钮样式 */
+.quick-btn {
+    font-size: 11px;
+    padding: 6px 12px;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    color: #9ca3af;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.quick-btn:hover {
+    background-color: rgba(59, 130, 246, 0.2);
+    border-color: rgba(59, 130, 246, 0.5);
+    color: #60a5fa;
+}
+
+/* 快速问答按钮主题适配 */
+[data-theme="light"] .qa-panel .bg-white\/5 {
+    background-color: #f0f4f8 !important;
+    color: #1e293b !important;
+    border: 1.5px solid #cbd5e1 !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* 浅色主题 - 气泡 hover 效果 */
+[data-theme="light"] .qa-panel .bg-white\/5:hover {
+    background-color: #e2e8f0 !important;
+    border-color: #94a3b8 !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12) !important;
+}
+
+/* 浅色主题 - 取消底部输入框区域的 hover 效果 */
+[data-theme="light"] .qa-panel > div:last-child.bg-white\/5:hover {
+    background-color: rgba(255, 255, 255, 0.05) !important;
+    border-color: rgba(0, 0, 0, 0.1) !important;
+    box-shadow: none !important;
+}
+
+[data-theme="light"] .quick-btn {
+    background-color: #e2e8f0;
+    border-color: #cbd5e1;
+    color: #64748b;
+}
+
+/* 浅色主题 - 快速按钮 hover 效果 */
+[data-theme="light"] .quick-btn:hover {
+    background-color: #dbeafe;
+    border-color: #7dd3fc;
+    color: #0284c7;
+}
+
+[data-theme="light"] input[id="user-input"]:focus {
+    border-color: #0284c7 !important;
+    box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.1) !important;
+}
+
+/* 发送按钮主题适配 */
+/* 浅色主题 - 发送按钮 hover 效果 */
+[data-theme="light"] button[type="submit"] {
+    color: #0066cc !important;
+}
+
+[data-theme="light"] button[type="submit"]:hover {
+    color: #0052a3 !important;
+}
+
+/* ===== AI 回答悬浮效果 ===== */
+/* Bot消息气泡容器 */
+.bot-message-bubble {
+    position: relative;
+    transition: all 0.2s ease;
+}
+
+/* 深色主题 - Bot 消息气泡悬浮效果 */
+[data-theme="dark"] .bot-message-bubble {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid transparent;
+}
+
+[data-theme="dark"] .bot-message-bubble:hover {
+    border: 1px solid rgba(56, 189, 248, 0.6);
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 0 15px rgba(56, 189, 248, 0.2), inset 0 0 10px rgba(56, 189, 248, 0.1);
+}
+
+/* 复制按钮容器 */
+.copy-button-container {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+[data-theme="dark"] .bot-message-bubble:hover .copy-button-container {
+    opacity: 1;
+}
+
+/* 浅色主题 - Bot 消息气泡悬浮效果 */
+[data-theme="light"] .bot-message-bubble {
+    background: #f0f4f8;
+    border: 1px solid transparent;
+    color: #1e293b;
+}
+
+[data-theme="light"] .bot-message-bubble:hover {
+    border: 1px solid rgba(2, 132, 199, 0.5);
+    background: #e2eef8;
+    box-shadow: 0 0 15px rgba(2, 132, 199, 0.15), inset 0 0 10px rgba(2, 132, 199, 0.08);
+}
+
+[data-theme="light"] .bot-message-bubble:hover .copy-button-container {
+    opacity: 1;
+}
+
+/* 浅色主题 - 复制按钮样式 */
+[data-theme="light"] .copy-btn {
+    background: rgba(2, 132, 199, 0.1);
+    border-color: rgba(2, 132, 199, 0.3);
+    color: #0284c7;
+}
+
+[data-theme="light"] .copy-btn:hover {
+    background: rgba(2, 132, 199, 0.2);
+    border-color: rgba(2, 132, 199, 0.5);
+    color: #0066cc;
+    box-shadow: 0 0 8px rgba(2, 132, 199, 0.25);
+}
+
+/* 复制按钮样式 - 右下角图标 */
+.copy-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    background: rgba(56, 189, 248, 0.15);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 6px;
+    color: #7dd3fc;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.copy-btn:hover {
+    background: rgba(56, 189, 248, 0.25);
+    border-color: rgba(56, 189, 248, 0.5);
+    color: #38bdf8;
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.3);
+}
+
+.copy-btn:active {
+    transform: scale(0.9);
+}
+
+/* 复制成功提示 */
+.copy-success-tip {
+    position: absolute;
+    top: -25px;
+    right: 8px;
+    background: rgba(34, 197, 94, 0.9);
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    white-space: nowrap;
+    pointer-events: none;
+    animation: fadeOutUp 2s ease-in-out forwards;
+}
+
+@keyframes fadeOutUp {
+    0% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+}
+
+/* 输入框容器主题适配 */
+[data-theme="light"] .qa-panel > div:last-child {
+    background-color: #f1f5f9 !important;
+    border-top-color: rgba(0, 0, 0, 0.1) !important;
+}
+
+/* 聊天消息区域主题适配 */
+[data-theme="light"] #chat-messages {
+    color: #1e293b !important;
+}
+
+/* QA面板头部主题适配 */
+[data-theme="light"] .qa-panel > div:first-child {
+    border-bottom-color: rgba(0, 0, 0, 0.1) !important;
+    color: #1e293b !important;
+}
+
+[data-theme="light"] .qa-panel .text-gray-500 {
+    color: #334155 !important;
+}
+
+[data-theme="light"] .text-gray-300 {
+    color: #334155 !important;
+}
+
+[data-theme="light"] .text-gray-400 {
+    color: #334155 !important;
+}
+
+[data-theme="light"] .text-gray-500 {
+    color: #334155 !important;
+}
+
+[data-theme="light"] .qa-panel .bg-blue-500\/20 {
+    background-color: rgba(2, 132, 199, 0.15) !important;
+}
+
+/* 浅色主题 - 左侧AI分析面板的横线加强 */
+[data-theme="light"] main > section:first-child .border-b.border-white\/10 {
+    border-bottom-color: #cbd5e1 !important;
+}
+
+/* 浅色主题 - AI分析面板标签加强 */
+[data-theme="light"] .bg-purple-500\/20 {
+    background-color: rgba(147, 51, 234, 0.25) !important;
+    color: #7c3aed !important;
+}
+
+[data-theme="light"] .bg-purple-500\/20.text-purple-300 {
+    color: #6d28d9 !important;
+}
+/* 标语霓虹灯效果 */
+.tagline-neon {
+    color: #38bdf8;
+    background: linear-gradient(90deg, #00d4ff, #0099ff, #00d4ff);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: neonFlow 3s linear infinite, neonGlow 2s ease-in-out infinite;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+}
+
+@keyframes neonFlow {
+    0% { background-position: 0% center; }
+    100% { background-position: 200% center; }
+}
+
+@keyframes neonGlow {
+    0%, 100% { 
+        text-shadow: 0 0 5px rgba(56, 189, 248, 0.5),
+                     0 0 10px rgba(56, 189, 248, 0.3);
+        filter: brightness(1);
+    }
+    50% { 
+        text-shadow: 0 0 10px rgba(56, 189, 248, 0.8),
+                     0 0 20px rgba(56, 189, 248, 0.6),
+                     0 0 30px rgba(56, 189, 248, 0.4);
+        filter: brightness(1.2);
+    }
+}
+
+[data-theme="light"] .tagline-neon {
+    color: #0066cc;
+    background: none;
+    -webkit-text-fill-color: #0066cc;
+    animation: neonGlowLight 2s ease-in-out infinite;
+}
+
+@keyframes neonFlowLight {
+    0% { background-position: 0% center; }
+    100% { background-position: 200% center; }
+}
+
+@keyframes neonGlowLight {
+    0%, 100% { 
+        text-shadow: 0 0 3px rgba(0, 102, 204, 0.3),
+                     0 0 6px rgba(0, 102, 204, 0.2);
+        filter: brightness(1);
+    }
+    50% { 
+        text-shadow: 0 0 8px rgba(0, 102, 204, 0.5),
+                     0 0 12px rgba(0, 102, 204, 0.3);
+        filter: brightness(0.95);
+    }
+}
+
+/* ==================== 视频警报光圈 ==================== */
+.alert-glow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 12px;
+    pointer-events: none;
+    z-index: 20;
+    transition: all 0.6s ease;
+    box-shadow: 
+        inset 0 0 30px rgba(0, 255, 0, 0.3),
+        inset 0 0 60px rgba(0, 255, 0, 0.15),
+        0 0 30px rgba(0, 255, 0, 0.2),
+        0 0 60px rgba(0, 255, 0, 0.1);
+}
+
+/* 安全 - 绿色光圈 */
+.alert-glow-safe {
+    box-shadow: 
+        inset 0 0 20px rgba(34, 197, 94, 0.15),
+        inset 0 0 40px rgba(34, 197, 94, 0.08),
+        0 0 20px rgba(34, 197, 94, 0.15),
+        0 0 40px rgba(34, 197, 94, 0.08);
+}
+
+/* 警告 - 黄色光圈带轻微闪烁 */
+.alert-glow-warning {
+    box-shadow: 
+        inset 0 0 25px rgba(234, 179, 8, 0.2),
+        inset 0 0 50px rgba(234, 179, 8, 0.1),
+        0 0 25px rgba(234, 179, 8, 0.2),
+        0 0 50px rgba(234, 179, 8, 0.1);
+    animation: alert-glow-pulse-warning 1.5s ease-in-out infinite;
+}
+
+/* 危险 - 红色光圈带剧烈闪烁 */
+.alert-glow-danger {
+    box-shadow: 
+        inset 0 0 60px rgba(239, 68, 68, 0.5),
+        inset 0 0 120px rgba(239, 68, 68, 0.32),
+        0 0 60px rgba(239, 68, 68, 0.5),
+        0 0 120px rgba(239, 68, 68, 0.36),
+        0 0 180px rgba(239, 68, 68, 0.28),
+        0 0 260px rgba(239, 68, 68, 0.18);
+    animation: alert-glow-pulse-danger 0.4s ease-in-out infinite;
+}
+
+/* 警告级别闪烁动画 */
+@keyframes alert-glow-pulse-warning {
+    0%, 100% {
+        box-shadow: 
+            inset 0 0 25px rgba(234, 179, 8, 0.2),
+            inset 0 0 50px rgba(234, 179, 8, 0.1),
+            0 0 25px rgba(234, 179, 8, 0.2),
+            0 0 50px rgba(234, 179, 8, 0.1);
+    }
+    50% {
+        box-shadow: 
+            inset 0 0 25px rgba(234, 179, 8, 0.3),
+            inset 0 0 50px rgba(234, 179, 8, 0.15),
+            0 0 35px rgba(234, 179, 8, 0.3),
+            0 0 70px rgba(234, 179, 8, 0.15);
+    }
+}
+
+/* 危险级别剧烈闪烁动画 */
+@keyframes alert-glow-pulse-danger {
+    0%, 100% {
+        box-shadow: 
+            inset 0 0 60px rgba(239, 68, 68, 0.5),
+            inset 0 0 120px rgba(239, 68, 68, 0.32),
+            0 0 60px rgba(239, 68, 68, 0.5),
+            0 0 120px rgba(239, 68, 68, 0.36),
+            0 0 180px rgba(239, 68, 68, 0.28),
+            0 0 260px rgba(239, 68, 68, 0.18);
+        opacity: 1;
+    }
+    50% {
+        box-shadow: 
+            inset 0 0 90px rgba(239, 68, 68, 0.72),
+            inset 0 0 160px rgba(239, 68, 68, 0.5),
+            0 0 100px rgba(239, 68, 68, 0.72),
+            0 0 180px rgba(239, 68, 68, 0.58),
+            0 0 260px rgba(239, 68, 68, 0.42),
+            0 0 360px rgba(239, 68, 68, 0.26),
+            0 0 460px rgba(239, 68, 68, 0.14);
+        opacity: 1;
+    }
+}

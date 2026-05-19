@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CraneSafe AI - 起重机安全监控平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="flex flex-col">
+
+    <!-- 顶部导航栏 -->
+    <header class="h-16 flex items-center justify-between px-6 border-b border-white/10 glass-panel mx-4 mt-2 mb-2">
+        <div class="flex items-center gap-3">
+            <i class="fas fa-microchip text-2xl text-blue-400"></i>
+            <div>
+                <h1 class="font-bold text-lg tracking-wider">CRANESAFE <span class="text-blue-400">AI</span></h1>
+                <p class="text-[10px] uppercase tracking-widest tagline-neon">AI赋能，智能护航</p>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-6">
+            <div class="flex items-center gap-2">
+                <div class="status-pulse"></div>
+                <span class="text-xs text-gray-300">系统在线: 设备 #QT-092</span>
+            </div>
+            <div class="text-xs text-gray-400 border-l border-white/20 pl-6 hidden md:block" id="current-time">
+                2023.10.27 14:30:05
+            </div>
+            <label class="theme-switch" aria-label="切换主题">
+                <input type="checkbox" id="themeToggle">
+                <span class="switch-slider">
+                    <div class="sun-rays"></div>
+                    <div class="moon-craters"></div>
+                    <div class="stars">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </span>
+            </label>
+        </div>
+    </header>
+
+    <!-- 主体内容 -->
+    <main class="flex-1 flex gap-4 px-4 pb-4 overflow-hidden">
+        
+        <!-- 左侧：监控与分析 (70%) -->
+        <section class="flex-[7] flex flex-col gap-4">
+            <!-- 监控大屏 -->
+            <div class="flex-1 glass-panel relative overflow-hidden monitor-glow group">
+                <div class="absolute top-4 left-4 z-10 flex gap-2">
+                    <span class="bg-black/50 px-2 py-1 rounded text-[10px] border border-white/20">CAM-01 车间监控视角</span>
+                    <span class="bg-red-500/80 px-2 py-1 rounded text-[10px] font-bold">REC</span>
+                </div>
+                
+                <!-- 警报光圈 -->
+                <div id="alert-glow" class="alert-glow alert-glow-safe"></div>
+                
+                <!-- 视频播放 -->
+                <video id="video-player" class="w-full h-full object-cover relative z-5" autoplay muted onended="switchVideo()">
+                    <source src="video/车间危险作业视频.mp4" type="video/mp4">
+                    <div class="flex items-center justify-center h-full text-center">
+                        <div>
+                            <i class="fas fa-video text-4xl text-gray-500 mb-4"></i>
+                            <p class="text-gray-400">您的浏览器不支持视频播放</p>
+                        </div>
+                    </div>
+                </video>
+            </div>
+
+            <!-- 下方：AI 分析面板 -->
+            <div class="h-1/3 glass-panel p-4 flex flex-col">
+                <div class="flex items-center justify-between mb-3 border-b border-white/10 pb-2">
+                    <h3 class="text-sm font-semibold flex items-center gap-2">
+                        <i class="fas fa-brain text-purple-400"></i>
+                        大模型实时安全分析
+                    </h3>
+                    <span class="text-[10px] bg-purple-500/20 text-purple-300 px-2 py-0.5 rounded">qwen-vision 已启动</span>
+                </div>
+                <div id="ai-log" class="flex-1 overflow-y-auto space-y-2 text-sm text-gray-300 pr-2">
+                    <div class="flex gap-2">
+                        <span class="text-gray-500 font-mono text-[10px]">[系统启动]</span>
+                        <p><span class="text-blue-400 font-bold">系统:</span> 千问Vision模块初始化完成，等待视频输入...</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <span class="text-gray-500 font-mono text-[10px]">[就绪]</span>
+                        <p><span class="text-green-400 font-bold">就绪:</span> AI 安全分析引擎已启动，实时监控中...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 右侧：RAG 问答 (30%) -->
+        <section class="flex-[3] flex flex-col glass-panel overflow-hidden border-l border-white/10 qa-panel">
+            <div class="p-4 border-b border-white/10 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="p-2 bg-blue-500/20 rounded-lg">
+                        <i class="fas fa-robot text-blue-400"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-sm">安全规范专家</h3>
+                        <p class="text-[10px] text-gray-500">基于 RAG 的知识问答系统</p>
+                    </div>
+                </div>
+                <button onclick="clearChat()" class="p-1.5 text-gray-400 hover:text-gray-300 hover:bg-white/10 rounded text-xs transition-all" title="清空对话">
+                    <i class="fas fa-trash-alt"></i>
+                </button>
+            </div>
+
+            <!-- 对话区 -->
+            <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-4">
+                <div class="flex justify-start message-wrapper" id="initial-message">
+                    <div class="max-w-[85%] bg-white/5 p-3 rounded-2xl rounded-tl-none text-xs leading-relaxed bot-message-bubble relative">
+                        <div class="copy-button-container">
+                            <button class="copy-btn" onclick="copyInitialMessage(event)" title="复制">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                        👋 您好！我是起重机安全助手。您可以询问我关于：
+                        <ul class="mt-2 ml-2 space-y-1 text-[11px]">
+                            <li>• 操作规范和安全规程</li>
+                            <li>• 风速、载重等限制条件</li>
+                            <li>• 突发情况处理方法</li>
+                            <li>• 设备维护保养知识</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 输入框 -->
+            <div class="p-4 bg-white/5 border-t border-white/10 space-y-3">
+                <form id="chat-form" class="relative">
+                    <input type="text" id="user-input" 
+                        class="w-full bg-slate-800 border border-white/10 rounded-xl py-3 pl-4 pr-12 text-xs focus:outline-none focus:border-blue-500 transition-all" 
+                        placeholder="输入问题，如：五级大风操作规范... (Shift+Enter 可多行输入)">
+                    <button type="submit" class="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-blue-400 hover:text-blue-300 transition-colors">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </form>
+                <div id="quick-suggestions" class="flex flex-wrap gap-2">
+                    <button onclick="quickAsk('五级大风')" class="quick-btn">五级大风规范</button>
+                    <button onclick="quickAsk('风速限制')" class="quick-btn">风速限制</button>
+                    <button onclick="quickAsk('安全帽要求')" class="quick-btn">安全帽要求</button>
+                    <button onclick="quickAsk('载重表')" class="quick-btn">载重表查询</button>
+                    <button onclick="quickAsk('紧急制动')" class="quick-btn">紧急制动</button>
+                    <button onclick="quickAsk('人员进场')" class="quick-btn">人员进场要求</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

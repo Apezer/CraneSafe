@@ -534,6 +534,8 @@ body {
     right: 8px;
     opacity: 0;
     transition: opacity 0.2s ease;
+    display: flex;
+    gap: 4px;
 }
 
 [data-theme="dark"] .bot-message-bubble:hover .copy-button-container {
@@ -824,4 +826,16 @@ body {
             0 0 460px rgba(239, 68, 68, 0.14);
         opacity: 1;
     }
+}
+
+/* ==================== 仿真按钮主题适配 ==================== */
+[data-theme="light"] #simBtn {
+    background-color: rgba(16, 185, 129, 0.1);
+    color: #059669;
+    border-color: rgba(16, 185, 129, 0.3);
+}
+
+[data-theme="light"] #simBtn:hover {
+    background-color: rgba(16, 185, 129, 0.2);
+    border-color: rgba(16, 185, 129, 0.6);
 }

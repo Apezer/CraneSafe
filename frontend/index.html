@@ -21,6 +21,10 @@
         </div>
         
         <div class="flex items-center gap-6">
+            <button id="simBtn" onclick="startSimulation()" class="flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-600/40 hover:border-emerald-400/60">
+                <i class="fas fa-play"></i>
+                <span>启动仿真</span>
+            </button>
             <div class="flex items-center gap-2">
                 <div class="status-pulse"></div>
                 <span class="text-xs text-gray-300">系统在线: 设备 #QT-092</span>
@@ -77,7 +81,12 @@
                         <i class="fas fa-brain text-purple-400"></i>
                         大模型实时安全分析
                     </h3>
-                    <span class="text-[10px] bg-purple-500/20 text-purple-300 px-2 py-0.5 rounded">qwen-vision 已启动</span>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[10px] bg-purple-500/20 text-purple-300 px-2 py-0.5 rounded" id="analysis-status">qwen-vision 已启动</span>
+                        <button id="pauseBtn" onclick="toggleAnalysis()" class="px-2 py-0.5 text-[10px] rounded transition-all bg-orange-500/20 text-orange-300 border border-orange-500/30 hover:bg-orange-500/40" title="暂停/恢复视觉分析">
+                            <i class="fas fa-pause"></i> 暂停
+                        </button>
+                    </div>
                 </div>
                 <div id="ai-log" class="flex-1 overflow-y-auto space-y-2 text-sm text-gray-300 pr-2">
                     <div class="flex gap-2">

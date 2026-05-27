@@ -5,6 +5,8 @@ CraneSafe 后端服务
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 import os
+import subprocess
+import time
 from datetime import datetime
 from rag_service import rag_service
 from video_analyzer import video_analyzer
@@ -15,6 +17,10 @@ CORS(app)
 
 # 配置
 app.config['MAX_CONTENT_LENGTH'] = 100 * 1024 * 1024  # 100MB max file size
+
+# 仿真进程管理
+SIMULATION_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'Crane_simulation'))
+simulation_process = None
 
 # ==================== 健康检查 ====================
 @app.route('/api/health', methods=['GET'])
@@ -59,7 +65,8 @@ def ask_question():
             'answer': result['answer'],
             'sources': result['sources'],
             'confidence': result['confidence'],
-            'response_time': result.get('response_time', 0)
+            'response_time': result.get('response_time', 0),
+            'retrieved_docs': result.get('retrieved_docs', [])
         })
         
     except Exception as e:
@@ -187,6 +194,80 @@ def get_quick_suggestions():
     return jsonify({
         'success': True,
         'suggestions': suggestions
+    })
+
+# ==================== 仿真控制 ====================
+@app.route('/api/simulation/start', methods=['POST'])
+def start_simulation():
+    """启动桥式起重机仿真"""
+    global simulation_process
+
+    # 检查是否已有仿真在运行
+    if simulation_process is not None and simulation_process.poll() is None:
+        return jsonify({
+            'success': True,
+            'message': '仿真已在运行中',
+            'simulation_running': True
+        })
+
+    # 检查仿真目录是否存在
+    if not os.path.isdir(SIMULATION_DIR):
+        return jsonify({
+            'success': False,
+            'message': f'仿真目录不存在: {SIMULATION_DIR}',
+            'simulation_running': False
+        }), 500
+
+    sim_script = os.path.join(SIMULATION_DIR, 'simulation.py')
+    if not os.path.isfile(sim_script):
+        return jsonify({
+            'success': False,
+            'message': 'simulation.py 不存在',
+            'simulation_running': False
+        }), 500
+
+    try:
+        simulation_process = subprocess.Popen(
+            ['conda', 'run', '-n', 'rag_env', 'python', 'simulation.py'],
+            cwd=SIMULATION_DIR,
+            creationflags=subprocess.CREATE_NEW_CONSOLE
+        )
+
+        # 等待几秒，检查进程是否存活
+        time.sleep(3)
+        exit_code = simulation_process.poll()
+
+        if exit_code is not None:
+            simulation_process = None
+            return jsonify({
+                'success': False,
+                'message': f'仿真启动后立即退出 (exit code: {exit_code})',
+                'simulation_running': False
+            }), 500
+
+        return jsonify({
+            'success': True,
+            'message': '仿真已启动',
+            'simulation_running': True
+        })
+    except Exception as e:
+        simulation_process = None
+        return jsonify({
+            'success': False,
+            'message': f'启动仿真失败: {str(e)}',
+            'simulation_running': False
+        }), 500
+
+@app.route('/api/simulation/status', methods=['GET'])
+def simulation_status():
+    """检查仿真进程是否在运行"""
+    global simulation_process
+    running = simulation_process is not None and simulation_process.poll() is None
+    if not running:
+        simulation_process = None
+    return jsonify({
+        'success': True,
+        'simulation_running': running
     })
 
 # ==================== 错误处理 ====================

@@ -28,8 +28,9 @@ class RAGService:
                 model_name="shibing624/text2vec-base-chinese"
             )
             self.vector_db = Chroma(
-                persist_directory=chroma_db_path, 
-                embedding_function=self.embeddings
+                persist_directory=chroma_db_path,
+                embedding_function=self.embeddings,
+                collection_metadata={"hnsw:space": "cosine"}
             )
             print("✓ RAG服務初始化成功")
         except Exception as e:
@@ -54,24 +55,24 @@ class RAGService:
         start_time = time.time()  # 记录开始时间
         
         try:
-            # 检索最相关的5条知识
-            docs = self.vector_db.similarity_search(query, k=5)
-            
+            # 检索最相关的5条知识（带相似度分数）
+            results = self.vector_db.similarity_search_with_score(query, k=5)
+
             # 如果直接搜索无结果，尝试关键词分解
-            if not docs:
+            if not results:
                 print(f"⚠️ 初始搜索无结果，尝试关键词搜索: {query}")
-                # 简化查询，去除常见的前缀后缀
                 keywords = query.replace("关于", "").replace("的规定有哪些？", "").replace("什么是", "").strip()
                 if keywords and keywords != query and len(keywords) > 2:
-                    docs = self.vector_db.similarity_search(keywords, k=5)
-            
+                    results = self.vector_db.similarity_search_with_score(keywords, k=5)
+
             # 如果还是没有结果，尝试单字搜索或短语搜索
-            if not docs:
+            if not results:
                 print(f"⚠️ 关键词搜索无结果，尝试短语分割: {query}")
-                # 尝试取前几个字
                 short_query = query[:6]
                 if short_query:
-                    docs = self.vector_db.similarity_search(short_query, k=5)
+                    results = self.vector_db.similarity_search_with_score(short_query, k=5)
+
+            docs = [doc for doc, _ in results] if results else []
             
             if not docs:
                 elapsed_time = time.time() - start_time
@@ -79,17 +80,28 @@ class RAGService:
                     'answer': '知识库暂无相关记录。请尝试：\n• 使用更简洁的关键词\n• 查看建议问题\n• 咨询安全管理员',
                     'sources': [],
                     'confidence': 0.0,
-                    'response_time': round(elapsed_time, 2)
+                    'response_time': round(elapsed_time, 2),
+                    'retrieved_docs': []
                 }
             
             # 组合上下文（使用前3条最相关的文档）
             context_list = []
             sources = []
-            for d in docs[:3]:  # 只用前3条
+            retrieved_docs = []
+            for i, (d, score) in enumerate(results[:5]):
                 source = d.metadata.get('source', '未知文件')
                 sources.append(source)
-                context_list.append(f"【参考来源: {source}】\n内容: {d.page_content}")
-            
+                # 余弦距离转相似度：similarity = 1 - distance
+                similarity = round(1 - score, 4)
+                retrieved_docs.append({
+                    'index': i + 1,
+                    'source': source,
+                    'content': d.page_content,
+                    'score': similarity
+                })
+                if i < 3:
+                    context_list.append(f"【参考来源: {source}】\n内容: {d.page_content}")
+
             context_text = "\n\n".join(context_list)
             
             # 与 rag_qwen_final.py 一致的系统提示词
@@ -122,7 +134,8 @@ class RAGService:
                 'answer': response.choices[0].message.content,
                 'sources': list(set(sources)),  # 去重
                 'confidence': 0.85 if docs else 0.0,
-                'response_time': round(elapsed_time, 2)  # 添加响应时间
+                'response_time': round(elapsed_time, 2),
+                'retrieved_docs': retrieved_docs
             }
             
         except Exception as e:
@@ -134,7 +147,8 @@ class RAGService:
                 'answer': f'系统出错：{str(e)}',
                 'sources': [],
                 'confidence': 0.0,
-                'response_time': round(elapsed_time, 2)
+                'response_time': round(elapsed_time, 2),
+                'retrieved_docs': []
             }
 
 

@@ -128,10 +128,45 @@ function appendMessage(role, text, metadata = {}) {
         }
         
         bubble.innerHTML = content + sourceHtml;
-        
-        // 添加复制按钮容器和按钮
+
+        // 添加按钮容器
         const copyContainer = document.createElement('div');
         copyContainer.className = 'copy-button-container';
+
+        // 检索详情按钮
+        if (metadata.retrieved_docs && metadata.retrieved_docs.length > 0) {
+            const detailBtn = document.createElement('button');
+            detailBtn.className = 'copy-btn';
+            detailBtn.innerHTML = '<i class="fas fa-search"></i>';
+            detailBtn.type = 'button';
+            detailBtn.title = '查看检索内容';
+            detailBtn.style.marginRight = '4px';
+            detailBtn.onclick = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const existing = bubble.querySelector('.retrieved-docs-panel');
+                if (existing) {
+                    existing.remove();
+                    return;
+                }
+                const panel = document.createElement('div');
+                panel.className = 'retrieved-docs-panel';
+                panel.style.cssText = 'margin-top:8px;padding:8px;border-top:1px solid rgba(255,255,255,0.1);max-height:240px;overflow-y:auto;';
+                let panelHtml = '<div style="font-size:10px;color:#a78bfa;margin-bottom:6px;font-weight:bold;"><i class="fas fa-database"></i> RAG 检索到的 5 条内容</div>';
+                metadata.retrieved_docs.forEach(doc => {
+                    panelHtml += `
+                        <div style="margin-bottom:6px;padding:6px;background:rgba(255,255,255,0.03);border-radius:6px;border-left:2px solid rgba(139,92,246,0.5);">
+                            <div style="font-size:9px;color:#818cf8;margin-bottom:2px;">[${doc.index}] ${doc.source} <span style="color:#34d399;">${doc.score ? (doc.score * 100).toFixed(1) + '%' : ''}</span></div>
+                            <div style="font-size:10px;color:#9ca3af;line-height:1.4;">${doc.content.replace(/\n/g, ' ')}</div>
+                        </div>`;
+                });
+                panel.innerHTML = panelHtml;
+                bubble.appendChild(panel);
+            };
+            copyContainer.appendChild(detailBtn);
+        }
+
+        // 复制按钮
         const copyBtn = document.createElement('button');
         copyBtn.className = 'copy-btn';
         copyBtn.innerHTML = '<i class="fas fa-copy"></i>';
@@ -253,10 +288,11 @@ chatForm.onsubmit = async (e) => {
         const data = await response.json();
         
         if (data.success) {
-            appendMessage('bot', data.answer, { 
+            appendMessage('bot', data.answer, {
                 sources: data.sources,
                 confidence: data.confidence,
-                response_time: data.response_time
+                response_time: data.response_time,
+                retrieved_docs: data.retrieved_docs
             });
             // 更新AI日志
             addAiLog('normal', `✅ 已回答问题 (检索时间: ${new Date(data.timestamp).toLocaleTimeString()})`);
@@ -369,6 +405,26 @@ const aiLog = document.getElementById('ai-log');
 let analysisEnabled = true;
 let isAnalyzing = false;  // 标记当前是否正在分析
 let analysisInterval = null;
+
+function toggleAnalysis() {
+    analysisEnabled = !analysisEnabled;
+    const btn = document.getElementById('pauseBtn');
+    const status = document.getElementById('analysis-status');
+
+    if (analysisEnabled) {
+        btn.innerHTML = '<i class="fas fa-pause"></i> 暂停';
+        btn.className = 'px-2 py-0.5 text-[10px] rounded transition-all bg-orange-500/20 text-orange-300 border border-orange-500/30 hover:bg-orange-500/40';
+        status.textContent = 'qwen-vision 已启动';
+        status.className = 'text-[10px] bg-purple-500/20 text-purple-300 px-2 py-0.5 rounded';
+        addAiLog('normal', '▶️ 视觉分析已恢复');
+    } else {
+        btn.innerHTML = '<i class="fas fa-play"></i> 恢复';
+        btn.className = 'px-2 py-0.5 text-[10px] rounded transition-all bg-green-500/20 text-green-300 border border-green-500/30 hover:bg-green-500/40';
+        status.textContent = 'qwen-vision 已暂停';
+        status.className = 'text-[10px] bg-gray-500/20 text-gray-400 px-2 py-0.5 rounded';
+        addAiLog('normal', '⏸️ 视觉分析已暂停');
+    }
+}
 
 function addAiLog(type, message) {
     const time = new Date().toLocaleTimeString('zh-CN', { hour12: false });
@@ -484,6 +540,94 @@ function canvasToBase64(canvas) {
         }, 'image/jpeg', 0.8);
     });
 }
+
+// ==================== 仿真启动 ====================
+async function startSimulation() {
+    const simBtn = document.getElementById('simBtn');
+    const icon = simBtn.querySelector('i');
+    const label = simBtn.querySelector('span');
+
+    try {
+        // 按钮加载状态
+        icon.className = 'fas fa-spinner fa-spin';
+        label.textContent = '启动中...';
+        simBtn.disabled = true;
+
+        const response = await fetch(`${API_URL}/simulation/start`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            if (data.simulation_running && data.message === '仿真已在运行中') {
+                icon.className = 'fas fa-sync-alt fa-spin';
+                label.textContent = '仿真运行中';
+                simBtn.className = 'flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all bg-yellow-600/20 text-yellow-400 border border-yellow-500/30';
+                addAiLog('normal', 'ℹ️ 仿真已在运行中');
+            } else {
+                icon.className = 'fas fa-check';
+                label.textContent = '仿真运行中';
+                simBtn.className = 'flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all bg-yellow-600/20 text-yellow-400 border border-yellow-500/30';
+                addAiLog('normal', '🚀 桥式起重机仿真已启动');
+            }
+        } else {
+            icon.className = 'fas fa-exclamation-triangle';
+            label.textContent = '启动失败';
+            simBtn.className = 'flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all bg-red-600/20 text-red-400 border border-red-500/30';
+            const errorDetail = data.error ? `\n${data.error}` : '';
+            addAiLog('error', `仿真启动失败: ${data.message}${errorDetail}`);
+
+            // 3秒后恢复按钮
+            setTimeout(() => {
+                icon.className = 'fas fa-play';
+                label.textContent = '启动仿真';
+                simBtn.className = 'flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-600/40 hover:border-emerald-400/60';
+                simBtn.disabled = false;
+            }, 3000);
+        }
+    } catch (error) {
+        icon.className = 'fas fa-exclamation-triangle';
+        label.textContent = '连接失败';
+        simBtn.className = 'flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all bg-red-600/20 text-red-400 border border-red-500/30';
+        addAiLog('error', `仿真启动失败: ${error.message}`);
+
+        setTimeout(() => {
+            icon.className = 'fas fa-play';
+            label.textContent = '启动仿真';
+            simBtn.className = 'flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-600/40 hover:border-emerald-400/60';
+            simBtn.disabled = false;
+        }, 3000);
+    }
+}
+
+// 轮询仿真状态
+async function checkSimulationStatus() {
+    const simBtn = document.getElementById('simBtn');
+    if (!simBtn) return;
+
+    try {
+        const response = await fetch(`${API_URL}/simulation/status`);
+        const data = await response.json();
+
+        const icon = simBtn.querySelector('i');
+        const label = simBtn.querySelector('span');
+
+        if (!data.simulation_running) {
+            // 仿真已停止，重置按钮
+            icon.className = 'fas fa-play';
+            label.textContent = '启动仿真';
+            simBtn.className = 'flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-600/40 hover:border-emerald-400/60';
+            simBtn.disabled = false;
+        }
+    } catch (error) {
+        // 后端不可用时忽略
+    }
+}
+
+// 每5秒检查一次仿真状态
+setInterval(checkSimulationStatus, 5000);
 
 // 检查后端连接状态
 async function checkBackendStatus() {

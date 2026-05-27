@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This URDF was automatically created by SolidWorks to URDF Exporter! Originally created by Stephen Brawner (brawner@gmail.com) 
+     Commit Version: 1.6.0-4-g7f85cfe  Build Version: 1.6.7995.38578
+     For more information, please see http://wiki.ros.org/sw_urdf_exporter -->
+<robot
+  name="crane5">
+  <link
+    name="base_link">
+    <inertial>
+      <origin
+        xyz="-0.012162 -0.13089 2.38"
+        rpy="0 0 0" />
+      <mass
+        value="336.95" />
+      <inertia
+        ixx="259.77"
+        ixy="0.00025385"
+        ixz="0.00042262"
+        iyy="679.15"
+        iyz="0.00063223"
+        izz="854.72" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://crane5/meshes/base_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://crane5/meshes/base_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <link
+    name="bigcar_link">
+    <inertial>
+      <origin
+        xyz="-0.69146 0.010895 -0.24173"
+        rpy="0 0 0" />
+      <mass
+        value="260.69" />
+      <inertia
+        ixx="912.89"
+        ixy="0.00010549"
+        ixz="-0.0030609"
+        iyy="18.069"
+        iyz="0.00074149"
+        izz="927.71" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://crane5/meshes/bigcar_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://crane5/meshes/bigcar_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="x"
+    type="prismatic">
+    <origin
+      xyz="1.4727 0 3.676"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="bigcar_link" />
+    <axis
+      xyz="-1 0 0" />
+    <limit
+      lower="-1.5263"
+      upper="3.2510"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="smallcar_link">
+    <inertial>
+      <origin
+        xyz="-0.071311 0.24846 -0.13563"
+        rpy="0 0 0" />
+      <mass
+        value="70.219" />
+      <inertia
+        ixx="1.3144"
+        ixy="-0.19511"
+        ixz="-0.075101"
+        iyy="1.5554"
+        iyz="-0.028192"
+        izz="2.3738" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://crane5/meshes/smallcar_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://crane5/meshes/smallcar_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="y"
+    type="prismatic">
+    <origin
+      xyz="-0.615 -1.7682 0.272"
+      rpy="0 0 0" />
+    <parent
+      link="bigcar_link" />
+    <child
+      link="smallcar_link" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      lower="-5.1111"
+      upper="1.8491"
+      effort="0"
+      velocity="0" />
+  </joint>
+</robot>

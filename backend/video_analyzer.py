@@ -65,7 +65,7 @@ class VideoAnalyzer:
             
             # 调用大模型API
             response = client.chat.completions.create(
-                model="qwen3-vl-flash",
+                model="qwen-vl-plus",
                 messages=[
                     {
                         "role": "user",
